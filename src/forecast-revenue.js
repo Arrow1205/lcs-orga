@@ -1,0 +1,3 @@
+export const forecastExtraRevenue=f=>(f.extraRevenue||[]).filter(row=>!['Table','m²'].includes(row.kind)).map(row=>({id:row.id,label:row.name||'Autre recette',amount:Number.isFinite(Number(row.amount))?Math.max(0,Math.round(Number(row.amount)*100)/100):0,excluded:row.optional===true}));
+export const forecastExtraRevenueTotal=f=>forecastExtraRevenue(f).filter(row=>!row.excluded).reduce((n,row)=>n+Math.round(row.amount*100),0)/100;
+export const forecastRevenueOption=(row,esc,readonly=false)=>`<label class="forecast-expense-option"><input type="checkbox" data-forecast-revenue-option="${esc(row.id)}" ${row.optional===true?'checked':''} ${readonly?'disabled':''}> Option <span>(exclue du calcul si cochée)</span></label>`;
