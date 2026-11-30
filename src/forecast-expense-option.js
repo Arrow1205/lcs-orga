@@ -1,0 +1,1 @@
+export function forecastExpenseOption(f,key,esc,readonly=false){return `<label class="forecast-expense-option"><input type="checkbox" data-forecast-expense-option="${esc(key)}" ${f.expenseOptions?.[key]?'checked':''} ${readonly?'disabled':''}> Option <span>(exclue du calcul si cochée)</span></label>`}
