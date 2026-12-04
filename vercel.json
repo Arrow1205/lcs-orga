@@ -113,6 +113,10 @@
     {
       "source": "/bureau",
       "destination": "/index.html"
+    },
+    {
+      "source": "/planning",
+      "destination": "/index.html"
     }
   ],
   "functions": {

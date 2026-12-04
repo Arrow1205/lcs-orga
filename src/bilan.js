@@ -6,7 +6,7 @@ export function bilanData(db){
  const categories=[...defaultCategories,...(db.ledger_categories||[])];
  const assignments=new Map((db.ledger_entries||[]).filter(x=>x.sourceId).map(x=>[x.sourceId,x]));
  const rows=(db.ledger_entries||[]).filter(x=>!x.sourceId).map(x=>({...x,amountCents:Math.max(0,Number(x.amountCents)||0)}));
- for(const invoice of db.invoices||[]){if(invoice.tag!=='Facture'||invoice.status!=='Payé')continue;const a=assignments.get(invoice.id),side=invoice.direction==='Recette'?'sale':'expense';rows.push({id:'invoice:'+invoice.id,sourceId:invoice.id,title:invoice.title||invoice.fileName||'Facture',side,categoryId:a?.categoryId||(side==='sale'?'sale-other':'expense-invoices'),amountCents:cents(invoice.amount),order:a?.order??0});}
+ for(const invoice of db.invoices||[]){if(invoice.tag!=='Facture'||invoice.status!=='Payé')continue;const a=assignments.get(invoice.id),side=invoice.direction==='Recette'?'sale':'expense';if(a?.excluded)continue;rows.push({id:'invoice:'+invoice.id,sourceId:invoice.id,title:invoice.title||invoice.fileName||'Facture',side,categoryId:a?.categoryId||(side==='sale'?'sale-other':'expense-invoices'),amountCents:cents(invoice.amount),order:a?.order??0});}
  const derived=(sourceId,title,side,categoryId,amount,sourceKind)=>{const amountCents=cents(amount),a=assignments.get(sourceId);if(amountCents>0&&!a?.excluded)rows.push({id:'auto:'+sourceId,sourceId,title,side,categoryId:a?.categoryId||categoryId,amountCents,order:a?.order??0,sourceKind});};
  derived('hall-rental','Location de salle','expense','expense-hall',hallRentalAmount(db),'hall');
  for(const [key,label] of [['general','Entrée'],['vip','Pack VIP'],['early','Early access']])derived('ticket:'+key,label+' · volume estimé','sale','sale-tickets',(Number(db.settings?.[key+'Price'])||0)*(Number(db.settings?.[key+'Quantity'])||0),'ticket');
@@ -27,3 +27,5 @@ export function moveBilanRow(db,rowId,categoryId){
  if(!stored){stored={id:row.id,sourceId:row.sourceId,side:row.side};db.ledger_entries.push(stored);}
  stored.categoryId=categoryId;stored.order=Math.max(0,...data.rows.map(x=>Number(x.order)||0))+1;return true;
 }
+
+export function removeBilanRow(db,rowId){const row=bilanData(db).rows.find(x=>x.id===rowId);if(!row)return false;if(!row.sourceId){db.ledger_entries=db.ledger_entries.filter(x=>x.id!==row.id);return true}let stored=db.ledger_entries.find(x=>x.sourceId===row.sourceId);if(!stored){stored={id:row.id,sourceId:row.sourceId,side:row.side,categoryId:row.categoryId};db.ledger_entries.push(stored)}Object.assign(stored,{excluded:true,title:row.title});return true}
