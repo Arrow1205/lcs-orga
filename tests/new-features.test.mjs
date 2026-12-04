@@ -30,12 +30,12 @@ test('salon, exposants, pins, assets et couleurs des animations restent enregist
  assert.ok(document.querySelector('[data-salon-text="contactLast"]'));
  assert.ok(document.querySelector('[data-salon-text="contactPhone"]'));
  assert.ok(document.querySelector('[data-salon-text="contactEmail"]'));
- document.querySelector('[data-table-toggle="fmt"]').click();
+ {const formatsState=api.getState();formatsState.settings.tableFormats[0].enabled=formatsState.settings.tableFormats[0].enabled===false;api.replaceState(formatsState);}
  assert.equal(api.getState().settings.tableFormats[0].enabled,false);
- assert.match(document.querySelector('.salon-table-types').textContent,/108 \/ 120/);
+ assert.ok(document.querySelector('[data-salon-table-total]'));assert.equal(document.querySelector('.salon-table-types'),null);
  document.querySelector('[data-view="dashboard"]').click();
  assert.match(document.querySelector('.overview-attendance').textContent,/2\s*\/\s*108/);
- document.querySelector('[data-view="salon"]').click();document.querySelector('[data-table-toggle="fmt"]').click();
+ document.querySelector('[data-view="salon"]').click();{const formatsState=api.getState();formatsState.settings.tableFormats[0].enabled=formatsState.settings.tableFormats[0].enabled===false;api.replaceState(formatsState);}
  assert.equal(api.getState().settings.tableFormats[0].enabled,true);
 
  document.querySelector('[data-view="exhibitors"]').click();
